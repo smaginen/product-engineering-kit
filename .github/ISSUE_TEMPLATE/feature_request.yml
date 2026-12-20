@@ -1,0 +1,17 @@
+name: Feature request / Предложение
+description: Suggest an improvement to a product engineering workflow.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to decide or verify? / Какую задачу решаете?
+      description: Explain where the current workflow gets in the way. Use a fictional example.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would success look like? / Как проверить результат?
+    validations:
+      required: true

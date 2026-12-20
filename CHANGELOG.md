@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 — 2026-12-20
+
+First public proof of concept for a single Business Initiative.
+
+- Compare a fictional initiative before and after a meeting.
+- Trace each claim to the exact source passage and review conflicting evidence.
+- Resume work with `$pek status` and process new notes with `$pek sync` in Codex.
+- Rebuild the local dashboard with Python 3.9+ using only the standard library.

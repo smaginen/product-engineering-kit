@@ -1,0 +1,16 @@
+{
+  "title": "Limit Utilization",
+  "goal": "Сократить время, в течение которого трейдер видит устаревший доступный лимит после смены статуса Trade.",
+  "demo": true,
+  "facts": [
+    {"id":"doc","layer":"AS-DOCUMENTED","value":"5 мин","meaning":"Интервал по документации","status":"Документ","source":"confluence.md","quote":"Limit Utilization пересчитывается каждые 5 минут."},
+    {"id":"target","layer":"TO-BE","value":"Real-Time","meaning":"При смене статуса Trade","status":"Approved","source":"jira.md","quote":"Согласовано с Product Owner. Пересчитывать Limit Utilization в Real-Time при смене статуса Trade.\nПорог задержки для приёмки пока не определён."},
+    {"id":"job","layer":"AS-IMPLEMENTED","value":"10 мин","meaning":"Настройка в ветке main","status":"Код","source":"scheduler.txt","quote":"@schedule(minutes=10)\ndef refresh_limit_utilization():"},
+    {"id":"prod","layer":"AS-OBSERVED","value":"15 мин","meaning":"Между завершениями за 45 минут","status":"Замер","source":"metrics.txt","quote":"Завершения refresh_limit_utilization — 09:00, 09:15, 09:30, 09:45.\nВ этом окне интервал между завершениями составил 15 минут."},
+    {"id":"idea","layer":"PROPOSED","value":"1 мин","meaning":"Вариант для снижения нагрузки","status":"Draft","source":"meeting.md","quote":"10:05 Engineer — Предлагаю пересчитывать раз в минуту, чтобы снизить нагрузку.\n10:06 Product Owner — Оставим как вариант. До замеров требование не меняем."}
+  ],
+  "reviews": [
+    {"refs":["idea","target"],"question":"Устроит ли бизнес задержка до минуты?","next":"Согласовать с Product Owner предельную задержку от смены статуса Trade до обновления лимита. До этого сохранить Real-Time в LIM-42."},
+    {"refs":["doc","job","prod"],"question":"Почему интервалы составляют 5, 10 и 15 минут?","next":"Сверить версию и расписание в Production с main. Сравнить время старта и завершения Job за один период."}
+  ]
+}

@@ -1,0 +1,13 @@
+/personal/
+/private/
+/team/inbox/*
+!/team/inbox/confluence.md
+!/team/inbox/jira.md
+!/team/inbox/meeting.md
+!/team/inbox/metrics.txt
+!/team/inbox/scheduler.txt
+.env*
+*.log
+.DS_Store
+__pycache__/
+.venv/

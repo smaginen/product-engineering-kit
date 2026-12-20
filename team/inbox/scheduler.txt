@@ -1,0 +1,5 @@
+Снимок кода · 11.12.2026 · ветка main
+jobs/limits.py
+@schedule(minutes=10)
+def refresh_limit_utilization():
+    recalculate_all_trades()

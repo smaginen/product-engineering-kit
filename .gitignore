@@ -13,3 +13,4 @@ __pycache__/
 .venv/
 
 /workspace/
+!/team/inbox/handoff.md

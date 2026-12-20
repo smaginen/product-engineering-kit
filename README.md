@@ -25,7 +25,7 @@ cd product-engineering-kit
 ```
 
 1. Open [dashboard.html](dashboard.html) from your local copy in a browser. You can explore it without installing anything. The demo interface and sample documents are in Russian.
-2. Select **До встречи** (Before the meeting) and look at the approved requirement. Then select **После встречи** (After the meeting).
+2. Select **Инициатива** (Initiative), then **До встречи** (Before the meeting) and look at the approved requirement. Then select **После встречи** (After the meeting).
 3. Click the **1 мин** row to read the meeting transcript. Open **Real-Time** to check the Jira excerpt. Did the meeting change the requirement?
 4. Check **Needs Review** for the next action. Use **Обратная связь** (Feedback) to download a note you can share manually.
 
@@ -34,6 +34,18 @@ The team proposed a one-minute interval to reduce load. The Product Owner kept t
 ![The fictional Limit Utilization dashboard with five sources and two open questions](docs/dashboard.png)
 
 ## Product Knowledge
+
+**Карта продукта** (Product map) opens first. Select Trade, then follow its connections to Limit Engine and jobs/limits.py. Select an arrow to check the source of the relationship. Use the layer filters, search and zoom to focus on a process, domain entity, service or endpoint. Select **Диаграммы** (Diagrams) for state transitions, decision paths, components and message sequences.
+
+The [text model](team/knowledge.json) holds nodes and directed links across Business, Domain, Architecture and Technical. Each points to evidence from the initiative. Ask Codex to build or update the map with `$pek sync`. A project with only older fact records stays readable. Ask Codex to map those facts to populate its first map.
+
+### Diagram sources
+
+- Edit [Mermaid text files](team/diagrams/) in the active `team/diagrams/` directory. Add a diagram record in `team/knowledge.json` to connect it to entities and supporting facts. The helper also picks up unregistered `.mmd`, `.mermaid` and fenced Mermaid blocks in Markdown files there.
+- You can also put a standalone `.mmd` or `.mermaid` in the active Inbox. Markdown blocks in the Inbox appear once their source has been indexed. Add notes as new files to preserve citations.
+- Run `$pek sync` and refresh the browser after editing. The browser builds the map and renders Mermaid from text. No SVG files are stored. Keep [vendor](vendor/) beside `pek.py` for offline rendering. The diagram viewer shows the source on errors. Keep diagrams under 50,000 characters, without links, external assets or configuration directives.
+
+### Reading evidence
 
 Product Knowledge is the part of PEK that connects claims about the product to their sources. Each entry has a status and an exact quote. The dashboard keeps proposals visible alongside approved requirements and shows where the evidence is incomplete.
 

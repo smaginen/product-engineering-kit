@@ -1,0 +1,309 @@
+{
+  "nodes": [
+    {
+      "id": "pre",
+      "area": "Business",
+      "kind": "Process",
+      "name": "Проверка лимита",
+      "description": "Перед новой сделкой трейдер проверяет доступный остаток. Сумма сверх остатка требует согласования.",
+      "refs": [
+        "check"
+      ]
+    },
+    {
+      "id": "speed",
+      "area": "Business",
+      "kind": "Requirement",
+      "name": "Скорость обновления",
+      "description": "Цель LIM-42 — обновить лимит при смене статуса Trade. Числовой порог задержки пока не согласован.",
+      "refs": [
+        "target"
+      ]
+    },
+    {
+      "id": "rule",
+      "area": "Business",
+      "kind": "Business Rule",
+      "name": "Согласование",
+      "description": "Если сумма сделки выше доступного лимита, её отправляют на согласование.",
+      "refs": [
+        "check"
+      ]
+    },
+    {
+      "id": "trade",
+      "area": "Domain",
+      "kind": "Entity",
+      "name": "Trade",
+      "description": "Статус определяет, участвует ли сделка в расчёте. В примере учитывается Booked. Отменённая сделка исключается.",
+      "refs": [
+        "state",
+        "calc"
+      ]
+    },
+    {
+      "id": "util",
+      "area": "Domain",
+      "kind": "Metric",
+      "name": "Limit Utilization",
+      "description": "Суммарное использование лимита подтверждёнными сделками. Интервал пересчёта и задержка отображения — разные показатели.",
+      "refs": [
+        "calc",
+        "doc",
+        "target"
+      ]
+    },
+    {
+      "id": "avail",
+      "area": "Domain",
+      "kind": "Value",
+      "name": "Available Limit",
+      "description": "Доступный остаток равен установленному лимиту за вычетом Limit Utilization.",
+      "refs": [
+        "balance"
+      ]
+    },
+    {
+      "id": "service",
+      "area": "Architecture",
+      "kind": "Service",
+      "name": "Trade Service",
+      "description": "Хранит сделки и публикует изменение статуса. Наличие события ещё не подтверждает, что пересчёт запускается по событию.",
+      "refs": [
+        "state",
+        "event"
+      ]
+    },
+    {
+      "id": "engine",
+      "area": "Architecture",
+      "kind": "Component",
+      "name": "Limit Engine",
+      "description": "Вычисляет использование лимита и записывает остаток. Подписка на событие обсуждается.",
+      "refs": [
+        "calc",
+        "balance",
+        "batch"
+      ]
+    },
+    {
+      "id": "store",
+      "area": "Architecture",
+      "kind": "Database",
+      "name": "Limit Store",
+      "description": "Содержит последнее рассчитанное значение в таблице limit_balance.",
+      "refs": [
+        "balance",
+        "read"
+      ]
+    },
+    {
+      "id": "evt",
+      "area": "Technical",
+      "kind": "Event",
+      "name": "TradeStatusChanged",
+      "description": "Содержит tradeId, status и version. Подписка Limit Engine пока не подтверждена.",
+      "refs": [
+        "event",
+        "batch"
+      ]
+    },
+    {
+      "id": "job",
+      "area": "Technical",
+      "kind": "Source code",
+      "name": "jobs/limits.py",
+      "description": "В ветке main указан интервал запуска 10 минут. В Production наблюдалось 15 минут между завершениями. Причину ещё нужно проверить.",
+      "refs": [
+        "job",
+        "prod"
+      ]
+    },
+    {
+      "id": "api",
+      "area": "Technical",
+      "kind": "HTTP API",
+      "name": "GET /limits",
+      "description": "Возвращает последний сохранённый доступный остаток для рабочего места трейдера.",
+      "refs": [
+        "read"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "pre",
+      "to": "trade",
+      "label": "Проверка перед новой сделкой",
+      "refs": [
+        "check"
+      ]
+    },
+    {
+      "from": "speed",
+      "to": "util",
+      "label": "Требует пересчёта при смене статуса",
+      "refs": [
+        "target"
+      ]
+    },
+    {
+      "from": "rule",
+      "to": "avail",
+      "label": "Сравнивает сумму с остатком",
+      "refs": [
+        "check",
+        "balance"
+      ]
+    },
+    {
+      "from": "trade",
+      "to": "util",
+      "label": "Booked учитывается в расчёте",
+      "refs": [
+        "calc"
+      ]
+    },
+    {
+      "from": "util",
+      "to": "avail",
+      "label": "Вычитается из лимита",
+      "refs": [
+        "balance"
+      ]
+    },
+    {
+      "from": "service",
+      "to": "trade",
+      "label": "Хранит сделки",
+      "refs": [
+        "state"
+      ]
+    },
+    {
+      "from": "engine",
+      "to": "util",
+      "label": "Рассчитывает использование",
+      "refs": [
+        "calc"
+      ]
+    },
+    {
+      "from": "store",
+      "to": "avail",
+      "label": "Хранит последний остаток",
+      "refs": [
+        "balance"
+      ]
+    },
+    {
+      "from": "engine",
+      "to": "store",
+      "label": "Записывает результат",
+      "refs": [
+        "balance"
+      ]
+    },
+    {
+      "from": "service",
+      "to": "evt",
+      "label": "Публикует событие",
+      "refs": [
+        "event"
+      ]
+    },
+    {
+      "from": "job",
+      "to": "engine",
+      "label": "Запускает пересчёт",
+      "refs": [
+        "batch",
+        "job"
+      ]
+    },
+    {
+      "from": "api",
+      "to": "store",
+      "label": "Читает последнее значение",
+      "refs": [
+        "read"
+      ]
+    },
+    {
+      "from": "trade",
+      "to": "engine",
+      "label": "Определяет входные данные",
+      "refs": [
+        "calc"
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "title": "Статусы Trade",
+      "file": "trade.mmd",
+      "nodes": [
+        "trade",
+        "service",
+        "evt"
+      ],
+      "refs": [
+        "state",
+        "event"
+      ]
+    },
+    {
+      "title": "Проверка перед сделкой",
+      "file": "approval.mmd",
+      "nodes": [
+        "pre",
+        "rule",
+        "avail"
+      ],
+      "refs": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "title": "Компоненты и данные",
+      "file": "components.mmd",
+      "nodes": [
+        "service",
+        "evt",
+        "engine",
+        "store",
+        "job",
+        "api",
+        "trade"
+      ],
+      "refs": [
+        "state",
+        "event",
+        "calc",
+        "batch",
+        "balance",
+        "read"
+      ]
+    },
+    {
+      "title": "Пересчёт и чтение лимита",
+      "file": "sequence.mmd",
+      "nodes": [
+        "speed",
+        "util",
+        "engine",
+        "store",
+        "job",
+        "api",
+        "avail"
+      ],
+      "refs": [
+        "batch",
+        "calc",
+        "balance",
+        "read"
+      ]
+    }
+  ]
+}

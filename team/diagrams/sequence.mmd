@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant J as jobs/limits.py
+    participant E as Limit Engine
+    participant S as Limit Store
+    participant A as GET /limits
+    J->>E: Запустить пересчёт
+    E->>E: Рассчитать Limit Utilization
+    E->>S: Записать Available Limit
+    A->>S: Запросить остаток
+    S-->>A: Последнее значение

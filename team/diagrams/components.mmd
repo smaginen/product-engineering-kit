@@ -1,0 +1,6 @@
+flowchart LR
+    T["Trade Service"] -->|событие| E["TradeStatusChanged"]
+    T -->|сделки| L["Limit Engine"]
+    J["jobs/limits.py"] -->|запуск| L
+    L -->|остаток| S[("Limit Store")]
+    S -->|чтение| A["GET /limits"]

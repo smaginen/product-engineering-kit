@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-20
+
+- Explore a source-linked product map across Business, Domain, Architecture and Technical.
+- Render text diagrams offline with Mermaid. [Mermaid license](vendor/mermaid.LICENSE).
+- Keep existing initiatives readable and validate new map references when syncing.
+
 ## 0.2.0 — 2026-12-20
 
 - Start with `$pek` or a natural language request in Codex.

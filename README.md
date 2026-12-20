@@ -6,6 +6,17 @@ Return to a product initiative after two weeks away. Can you tell what changed, 
 
 Product Engineering Kit (PEK) is a local proof of concept for that task. It combines a Codex skill, a small Python tool, and a dashboard you can open in a browser. The demo follows one fictional initiative to keep a trader’s available limit up to date after a trade changes status.
 
+## Start with one message
+
+PEK has one Codex skill, `pek`. A small Python helper manages local files and builds the dashboard. Codex reads your sources and answers questions in chat.
+
+1. [Download the ZIP](https://github.com/smaginen/product-engineering-kit/archive/refs/heads/main.zip) and extract it. Open the **whole folder containing `pek.py` and `AGENTS.md`** as a project in Codex. The skill is already inside `.agents/skills/pek/`.
+2. With Python 3.9+ available, start a new chat and type **`$pek`**. You can also say “I’m working with Product Engineering Kit. Help me prepare for a meeting about delivery times.” No extra packages or separate skill installation are required.
+3. Follow the Inbox link in the reply. In a fresh ZIP, the first start creates `workspace/team/inbox/` and `workspace/dashboard.html`. The top-level demo stays separate.
+4. Add a UTF-8 `.md` or `.txt` note directly to the new Inbox. Tell Codex what you need in ordinary language. For example, “I have five minutes before the meeting. What do we know and what must we decide?”
+
+PEK checks for new notes when you start or ask for meeting preparation. With no new notes it resumes the initiative. Ask for `$pek status` for a read-only summary, even with pending files. Nothing runs in the background. PDF and presentation files require a separate text extraction step.
+
 ## Try the demo in two minutes
 
 ```sh
@@ -39,7 +50,7 @@ The schedule describes when a job should start. The metric records when it finis
 
 ## Add a meeting
 
-Open the project root in Codex with Python 3.9 or newer available. No extra Python packages are required. Use a disposable copy for experiments. Create `team/inbox/follow-up.md` with a fictional update like this one.
+After starting PEK, create `workspace/team/inbox/follow-up.md` in your extracted copy. Use a fictional update like this one.
 
 > Engineering suggested refreshing every 30 seconds. The Product Owner deferred a decision until the load test.
 
@@ -49,13 +60,13 @@ Send this message in Codex.
 $pek sync
 ```
 
-Refresh the dashboard. Look for a new Draft linked to the follow-up, with the approved requirement preserved. The before/after switch belongs to the bundled demo and disappears when you add your own data. Run sync again to check that the same note is counted once.
+Open `workspace/dashboard.html` and look for a Draft linked to the follow-up. Run sync again to check that the same note is counted once. Only the original demo has a before/after switch.
 
 In a new chat, send `$pek status` for the goal, the latest change, the remaining questions and the next step. If Codex does not discover the skill, ask it to follow [.agents/skills/pek/SKILL.md](.agents/skills/pek/SKILL.md) from the project root.
 
 ## Five ways to use PEK
 
-Use these as messages in Codex. Only `$pek status` and `$pek sync` are skill commands. The rest are ordinary questions about the available evidence.
+After starting PEK, use these as messages in Codex. The expected answers below illustrate the fictional Limit Utilization case. Your own answers depend on your project sources.
 
 | Situation | Try this in chat | What to check |
 | --- | --- | --- |
@@ -67,11 +78,12 @@ Use these as messages in Codex. Only `$pek status` and `$pek sync` are skill com
 
 ## How sync works
 
-Codex reads new Markdown and text sources, extracts claims, and updates [the initiative](team/initiative.json). The Python helper checks that each quote occurs exactly once in its source, records line numbers, validates review references, and builds the dashboard. It checks previously indexed files against [saved checksums](team/sources.json). Add corrections as new files so existing citations stay verifiable.
+Codex reads new Markdown and text sources, extracts claims, and updates the active initiative JSON. The Python helper checks that each quote occurs exactly once in its source, records line numbers, validates review references, and builds the dashboard. It checks previously indexed files against saved checksums. Add corrections as new files so existing citations stay verifiable.
 
 You can run these commands directly to inspect the prepared data or rebuild the page. Free-text analysis requires the Codex skill.
 
 ```sh
+python3 pek.py init
 python3 pek.py status
 python3 pek.py sync
 ```
@@ -82,15 +94,9 @@ This prototype models one Team Space on one computer. It has no shared login, se
 
 The `personal/` folder is excluded from Git and outside the sync workflow. This convention does not enforce operating-system permissions. Team files and the generated dashboard contain source material. Keep real project data in a separate private workspace. Never push transcripts, generated quotes, or internal project details to a public repository.
 
-## Start a separate pilot
+## Working on another initiative
 
-Keep the public clone as a demo. For each new initiative, open an empty private folder outside any public Git repository. Copy only `pek.py`, `template.html` and the `.agents/skills/pek/` directory into it, preserving their paths. Create `team/inbox/` and save the following [starter file](docs/empty-initiative.json) as `team/initiative.json`, replacing the title and goal.
-
-```json
-{"title":"Order confirmation","goal":"Reduce the time until a buyer sees confirmation.","demo":false,"facts":[],"reviews":[]}
-```
-
-Start with a short, sanitized requirement and a meeting note in separate UTF-8 `.md` or `.txt` files. Run `$pek sync` in Codex. The first sync generates the dashboard and the source checksums. Existing demo files and checksums belong to the sample only.
+Use a fresh extraction per initiative. Repeating `$pek` or `$pek init` keeps existing work. The CLI prints the active data folder. Older standalone projects without demo data continue to use their existing `team/` and `dashboard.html`. Keep your working files when updating the kit. The generated dashboard contains quotes even if Git ignores their original files.
 
 ## Community
 

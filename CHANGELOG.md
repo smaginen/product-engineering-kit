@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-20
+
+- Start with `$pek` or a natural language request in Codex.
+- Keep the demo separate from the initiative created on first use.
+- Process new notes when preparing a meeting brief. Explicit status requests remain read-only.
+
 ## 0.1.0 — 2026-12-20
 
 First public proof of concept for a single Business Initiative.

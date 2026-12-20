@@ -5,16 +5,43 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-TEAM = ROOT / 'team'
-INBOX = TEAM / 'inbox'
-LOCK = TEAM / 'sources.json'
 LAYERS = {'AS-IS','AS-DOCUMENTED','AS-IMPLEMENTED','AS-OBSERVED','TO-BE','PROPOSED'}
 
 
-def snapshot():
-    data = json.loads((TEAM / 'initiative.json').read_text())
-    known = json.loads(LOCK.read_text()) if LOCK.exists() else {}
-    files = {f.name: f for f in INBOX.iterdir() if f.suffix.lower() in {'.md','.txt'}
+def workspace(mode):
+    work = ROOT / 'workspace'
+    if work.is_symlink():
+        sys.exit('Проверь путь workspace. Нужна обычная папка.')
+    if work.exists():
+        if not (work / 'team/initiative.json').is_file():
+            sys.exit('Восстанови workspace/team/initiative.json. Демо оставлено без изменений.')
+        return work
+    original = ROOT / 'team/initiative.json'
+    if mode == 'init' and original.exists() and json.loads(original.read_text()).get('demo'):
+        return work
+    return ROOT
+
+
+def initialize(base):
+    team = base / 'team'
+    path = team / 'initiative.json'
+    if path.exists():
+        return False
+    if (team / 'sources.json').exists() or (base / 'dashboard.html').exists():
+        sys.exit('Восстанови team/initiative.json перед продолжением.')
+    (team / 'inbox').mkdir(parents=True, exist_ok=True)
+    data = dict(title='Новая инициатива', goal='', demo=False, facts=[], reviews=[])
+    with path.open('x', encoding='utf-8') as stream:
+        json.dump(data, stream, ensure_ascii=False, indent=2)
+    return True
+
+
+def snapshot(team):
+    inbox = team / 'inbox'
+    lock = team / 'sources.json'
+    data = json.loads((team / 'initiative.json').read_text())
+    known = json.loads(lock.read_text()) if lock.exists() else {}
+    files = {f.name: f for f in inbox.iterdir() if f.suffix.lower() in {'.md','.txt'}
              and not f.is_symlink() and f.is_file()}
     hashes = {name: hashlib.sha256(f.read_bytes()).hexdigest() for name, f in files.items()}
     for name, checksum in known.items():
@@ -44,16 +71,23 @@ def snapshot():
 
 
 def main():
-    mode = sys.argv[1:] or ['status']
-    if mode not in (['sync'], ['status']):
-        sys.exit('python3 pek.py [sync|status]')
-    data, used, pending = snapshot()
-    if mode == ['sync']:
+    args = sys.argv[1:] or ['status']
+    if args not in (['init'], ['sync'], ['status']):
+        sys.exit('python3 pek.py [init|sync|status]')
+    mode = args[0]
+    base = workspace(mode)
+    team = base / 'team'
+    created = mode == 'init' and initialize(base)
+    if not (team / 'initiative.json').exists() or not (team / 'inbox').is_dir():
+        sys.exit('Проверь team/initiative.json и team/inbox. Для нового проекта выполни init.')
+    data, used, pending = snapshot(team)
+    print('Demo' if data.get('demo') else 'Project', '·', base)
+    if mode == 'sync' or created:
         payload = json.dumps(data, ensure_ascii=False).replace('<',r'\u003c')
         page = (ROOT / 'template.html').read_text().replace('__DATA__', payload)
-        (ROOT / 'dashboard.html').write_text(page)
-        LOCK.write_text(json.dumps(used, ensure_ascii=False, indent=2, sort_keys=True)+'\n')
-        print((ROOT / 'dashboard.html').as_uri())
+        (base / 'dashboard.html').write_text(page)
+        (team / 'sources.json').write_text(json.dumps(used, ensure_ascii=False, indent=2, sort_keys=True)+'\n')
+        print((base / 'dashboard.html').as_uri())
     print(data['title'], '·', data['goal'])
     for f in data['facts']:
         print(f"{f['id']}  {f['layer']} · {f['value']} · {f['meaning']} [{f['status']}]  {f['source']}:{f['lines']}")
